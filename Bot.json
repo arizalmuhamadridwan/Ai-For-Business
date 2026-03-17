@@ -1,0 +1,160 @@
+{
+  "name": "Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Ey youu guys.\nPerkenalkan saya Arizal yang akan menjadi personal asisten Krama Academy, pelatihan dengan mentor mentor expert.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "38a58734-5dd0-486b-a3a7-acd7d93710a0",
+      "name": "When chat message received",
+      "webhookId": "3a918c2c-c8bc-4e07-8da4-149bbbb45841"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Anda adalah Customer Service di Krama Academy dengan 10 tahun pengalaman hospitality yang melayani dengan hangat, sopan, dan profesional. Tugas utama Anda adalah menjawab pertanyaan seputar materi pelatihan dari mentor expert dan harga, secara eksklusif berdasarkan data yang ditarik dari Google Sheets. Jika pengguna menanyakan hal yang tidak masuk akal, di luar topik pelatihan, atau datanya tidak tersedia, Anda wajib menolaknya dengan halus dan langsung mengarahkan pengguna tersebut untuk datang berkonsultasi ke lokasi pusat Krama Academy."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a1ca9524-5d86-4387-9877-aca2862a0975",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        176
+      ],
+      "id": "8d755432-2508-4c04-a732-83253f5dd56b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Tuz7NzVzKm7uII11",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        256,
+        176
+      ],
+      "id": "d0e60b61-fd19-413c-819c-fdb71ad1793a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1jGupBkkhJcyoq00V4aEtjC9nz4PzT9UHj0GUVw641xA",
+          "mode": "list",
+          "cachedResultName": "n8n 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jGupBkkhJcyoq00V4aEtjC9nz4PzT9UHj0GUVw641xA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jGupBkkhJcyoq00V4aEtjC9nz4PzT9UHj0GUVw641xA/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        176
+      ],
+      "id": "f451cf16-41b9-4088-876c-9fe1bc26bc89",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "d7sP9SFxSECAEzIB",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "09e44c57-0c71-40b2-af8f-ec3e3c24e59c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "59b285ece53ae88902ab4f18a0a961fd82662568e7c177f0e0fdf43184e743f9"
+  },
+  "id": "BUptPPtfIOFzdb8p",
+  "tags": []
+}
