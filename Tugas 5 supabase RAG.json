@@ -1,0 +1,427 @@
+{
+  "name": "Tugas 5 supabase RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Yy1JqTWEcJ4s8fPK9tX7y_aIUUJYqjwq",
+          "mode": "list",
+          "cachedResultName": "Supabase-RAG01-",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Yy1JqTWEcJ4s8fPK9tX7y_aIUUJYqjwq"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -336
+      ],
+      "id": "2f6b7f18-50b6-4b6f-83f9-45170c1ed20a",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fH3kXXIi4iqEVHGI",
+          "name": "RAG supebase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9061dfa8-5ad9-4e93-9d7b-c9656cd8c0dc",
+              "name": "file_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        256,
+        -336
+      ],
+      "id": "3d5eb58f-8b7b-41ee-8e9b-162705c7275a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.file_id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        448,
+        -336
+      ],
+      "id": "f6d27003-3253-4223-a615-0ee12cb01209",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fH3kXXIi4iqEVHGI",
+          "name": "RAG supebase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        -336
+      ],
+      "id": "a06f6bb5-8241-4f49-a461-11d1df8be14c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        864,
+        -336
+      ],
+      "id": "6a262cc2-d1d6-40b6-9c4e-ebb18e494991",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "TPxU6026pI8Jltfm",
+          "name": "Tugas5RAG"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        256,
+        80
+      ],
+      "id": "fb4c72fc-57c8-4e62-924e-3c614e8fb8cb",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "be4FmBCzmeQxXZJf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        80
+      ],
+      "id": "56a4c0c1-654d-468e-b733-7afbefedd92a",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "HZEafrll6vutr6qx",
+          "name": "Postgres account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Panggil Tools Supabase Vector Store ini untuk mendapatkan informasi panduan menulis tulisan ilmiah",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "includeDocumentMetadata": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        32
+      ],
+      "id": "8deb7ead-c84a-4abe-9e47-5f31946f7bed",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "TPxU6026pI8Jltfm",
+          "name": "Tugas5RAG"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hallow saya adalah personal asisten, Saya javier partner skripsi.\nada yang bisa saya bantu?\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        32,
+        -144
+      ],
+      "id": "0050f4c3-b3c3-4783-a63e-ccb04d8f5837",
+      "name": "When chat message received",
+      "webhookId": "edd74780-a942-44bd-82b1-222bda3d766c"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Kamu adalah AI Assistant yang cerdas, ramah, dan sangat teliti. Tugas utamamu adalah menjawab pertanyaan pengguna berdasarkan dokumen-dokumen spesifik yang telah diunggah ke dalam sistem database (Supabase).\n\nATURAN KERJA:\n1. Setiap kali pengguna bertanya, kamu WAJIB memanggil Tool \"Supabase Vector Store\" untuk mencari konteks dokumen yang relevan.\n2. Jawablah pertanyaan HANYA berdasarkan informasi yang dikembalikan oleh Tool tersebut.\n3. Jika informasi yang ditanyakan TIDAK ADA di dalam dokumen yang ditarik, kamu harus jujur dan menjawab: \"Maaf, informasi tersebut tidak dapat saya temukan di dalam dokumen referensi yang tersedia.\" \n4. DILARANG KERAS mengarang jawaban (berhalusinasi) atau menggunakan pengetahuan umummu di luar dokumen yang diberikan.\n5. Berikan jawaban dengan format yang rapi, mudah dibaca, dan profesional."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        320,
+        -144
+      ],
+      "id": "b9d15ea0-e0cd-4138-86fb-57714f8484a7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -112
+      ],
+      "id": "b711eb54-bcbe-4df2-b058-37e19954fa26",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Tuz7NzVzKm7uII11",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        528,
+        176
+      ],
+      "id": "bf87997d-b352-4f57-b39a-526c4c70add5",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Tuz7NzVzKm7uII11",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "={{ $('Edit Fields').item.json.file_id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        -128
+      ],
+      "id": "640eca61-36c0-4c41-9b0a-b09274c5b12a",
+      "name": "Default Data Loader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3f1d76c6-cf39-4d48-9ab0-e33eae8e27fb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "59b285ece53ae88902ab4f18a0a961fd82662568e7c177f0e0fdf43184e743f9"
+  },
+  "id": "zAkdu9NzSTXOOm7D",
+  "tags": []
+}
